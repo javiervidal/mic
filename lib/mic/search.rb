@@ -1,31 +1,32 @@
-class Mic
+require 'csv'
+
+module Mic
 
   class Search
 
     def initialize
       @a = []
-      CSV.foreach(file) do |row|
+      CSV.foreach(file, headers: true) do |row|
         h = {}
-        h[:mic] = row[2]
-        h[:acronym] = row[6]
-        h[:market_name] = row[5]
-        h[:market_type] = row[4]
-        h[:operating_mic] = row[3]
-        h[:country_code] = row[1]
-        h[:country_name] = row[0]
-        h[:city] = row[7]
-        h[:website] = row[8]
+        h[:mic] = row["MIC"]
+        h[:operating_mic] = row["OPERATING MIC"]
+        h[:market_type] = row["OPRT/SGMT"]
+        h[:market_name] = row["MARKET NAME-INSTITUTION DESCRIPTION"]
+        h[:acronym] = row["ACRONYM"]
+        h[:country_code] = row["ISO COUNTRY CODE (ISO 3166)"]
+        h[:city] = row["CITY"]
+        h[:website] = row["WEBSITE"]
         @a << h
       end
     end
 
     def select_by(symbol, string, include_segments)
-      @a = @a.select{ |m| m[:market_type] == 'O' } unless include_segments
-      @a.select{ |m| m[symbol] =~ Regexp.new(string, 'i') }
+      @a = @a.select{ |m| m[:market_type] == 'OPRT' } unless include_segments
+      @a.select{ |m| m[symbol] =~ Regexp.new(string, Regexp::IGNORECASE) }
     end
 
     def file
-      File.expand_path('../../files/ISO10383.csv', File.dirname(__FILE__))
+      File.expand_path("../../files/ISO10383.csv", __dir__)
     end
 
   end
